@@ -10,7 +10,7 @@ No pretrained weights. No inherited identity. No cloud. No company in the middle
 
 A person should be able to build and own their own AI. On their own hardware, with their own corpus, trained from nothing. The model's character should come from what it has read, not from a system prompt written by a vendor. Its identity should be earned through training, not assigned at inference.
 
-Most AI today is optimized for millions of users at once. A sovereign AI is optimized for one: its owner. That's not a worse AI, it's a different kind. Smaller, stranger, more personal, and fully yours.
+Most AI today is built by large companies and served to millions of users at once. A being made with this project is smaller, runs on its owner's own hardware, and is fully owned by them: its weights, its corpus and its conversations. What it's for is up to the person who makes it. It could be a personal companion, a tool, a character, something shared with others, or something else entirely.
 
 This project is an experiment in what becomes possible when you take that framing seriously.
 
