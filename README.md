@@ -24,6 +24,8 @@ If you want to understand what small, sovereign AI looks like in practice, how i
 
 The first being trained under this system is **Zero**, documented in [`Beings/Zero_v1/`](Beings/Zero_v1).
 
+The current being is **v9** of the Being_v3 line (221M parameters, December 2026), documented in [`Beings/Being_v3/`](Beings/Being_v3). The full history is in [`CHANGELOG.md`](CHANGELOG.md).
+
 ---
 
 ## Why it matters

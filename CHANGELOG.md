@@ -764,3 +764,43 @@ All three parse clean via `ast.parse`. Each fix verified against concrete test c
 **Exposing `freq_threshold` via chat CLI:** trivial addition to chat.py's command table (e.g. `/freqthresh <int>`), not done in this session to keep scope minimal. Worth adding if live tuning proves useful during Zero_v2 chat testing.
 
 **Mask performance:** per-dialogue mask construction at `__init__` is O(len × marker_len). For 24k examples averaging ~500 tokens, roughly 12M ops - negligible. Confirming no need for optimization.
+
+---
+
+## Catch-up - Being_v1 to Being_v3 v9 (June to December 2026)
+
+A summary of the work between Session 24 and now. Detailed notes for these months were kept off the public record; the numbers below come from training logs and evaluation reports.
+
+### Being_v1 (May 28 - Jun 18)
+- 268.94M → 286.57M params, 16k BPE tokenizer, context 2048, ~100M-token library. Gradient checkpointing and 8-bit AdamW to fit an 8 GB RTX 4060. Documented in [`Beings/Being_v1/`](Beings/Being_v1).
+
+### Being_v2 - the 409M run (Jun 19 - early Jul)
+- 409.24M params, 24k BPE tokenizer, context 3072, 104M-token library.
+- Ran at 1.3k-4.3k tokens/s at the edge of 8 GB VRAM; one session alone took ~7 days. Best val 2.8392 at step 6,000.
+- Lesson: the run was data-bound, not compute-bound. It re-read a ~100M-token library 15-22 times and mostly memorised (verbatim fragments, stuck phrases). This led to the v3 rebuild.
+
+### Being_v3 rebuild (Oct 2026)
+- New right-sized presets: V3_100M (~114M) and V3_200M (~214-221M).
+- New blocks: RoPE, QK-norm, ReLU² feed-forward, document masking.
+- Muon optimiser for block matrices, warmup-stable-decay schedule, `micro_batch_tokens` to cap VRAM per forward pass.
+- Byte-level BPE tokenizers (12k, later 16k).
+- Focus oversampling of the being's own dialogue, and loss on replies only.
+- A ~305M experiment (Being_v4, Nov) scored below a 100M v3 model and was shelved.
+
+### Staged recipe (Nov - Dec)
+- Stage 1 Basic Learning (Simple English Wikipedia + TinyStories), stage 2 the whole library at stable LR, stage 3 decay with Philosophy weighted up and dialogue oversampled.
+- v7 (114M, Dec 6): behaviour 44/51. v8 (214M, Dec 8, + Simple English Wikipedia): behaviour 42/51.
+- Hardware moved to an RTX 5070 Ti 16 GB on Dec 6 (V3_100M: ~53k tok/s, V3_200M: ~34k tok/s).
+
+### Tooling added along the way
+- Desktop GUI (Train, Chat, Library, Dialogue, Eval, Compare, Sandbox tabs).
+- BM25 library lookup during chat, `/teach` memory with retrieval, being-written memory notes with an approval gate.
+- Behaviour probe (51 good-vs-bad situations), tiered knowledge probes, 39 fixed chat tests, two-being chatroom with loop detection.
+- Corpus audit, quarantine and Gutenberg fetch tools.
+
+### v9 (Dec 10 - 14)
+- 221.39M params, 16k byte-level tokenizer, ~873M-token library in 7,208 files, 2.12B tokens over four stages (~17 h).
+- Final: behaviour 43/51, evaluator 3.37/5, hard checks 21/30 over three runs.
+- New: **the evaluator** - a local qwen3:8b (Ollama) interviews the being across six sections, grades each 1-5 with quoted evidence, and runs ten hard checks scored by code.
+- Dialogue fixes after v9: stale model facts removed from dialogue files, a novel that matched the dialogue file pattern renamed out of it, and examples added that keep the being's maker and the person chatting as separate roles.
+- Documented in [`Beings/Being_v3/`](Beings/Being_v3).
